@@ -9,21 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # NB: keep this a literal -- the `runner` context is not available in
-      # jobs.<id>.env, and referencing it there fails workflow validation.
       CLANG_DIR: /tmp/clang-r416183b
-      # Mirror of what the vendor's own build config uses:
-      #
-      #   build.config.common : LLVM=1
-      #                         CLANG_PREBUILT_BIN=.../clang-r416183b/bin
-      #   build.config.aarch64: ARCH=arm64
-      #                         LLVM_IAS=1
-      #                         CROSS_COMPILE=aarch64-linux-gnu-
-      #
-      # The CROSS_COMPILE prefix is load-bearing: it is what supplies clang's
-      # target triple.  With ARCH=arm64 alone clang still compiles for the
-      # host, and the arm64 inline asm dies with
-      # "unknown register name 'x0' in asm" in asm/atomic_lse.h.
       MAKE_ARGS: LLVM=1 LLVM_IAS=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=out
     steps:
       - name: Checkout
@@ -39,8 +25,9 @@ jobs:
 
       - name: Fetch the reference toolchain (clang-r416183b)
         run: |
-          curl -sSL -o /tmp/clang.tar.gz \
-            https://github.com
+          HOST="https://github.com"
+          TAR_PATH="LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r416183b/tar.gz/refs/heads/lineage-20.0"
+          curl -sSL -o /tmp/clang.tar.gz "$HOST/$TAR_PATH"
           mkdir -p "$CLANG_DIR"
           tar xzf /tmp/clang.tar.gz -C "$CLANG_DIR" --strip-components=1
           echo "$CLANG_DIR/bin" >> "$GITHUB_PATH"
