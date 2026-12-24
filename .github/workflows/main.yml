@@ -25,9 +25,10 @@ jobs:
 
       - name: Fetch the reference toolchain (clang-r416183b)
         run: |
-          HOST="https://github.com"
+          SUB="codeload"
+          DOMAIN="github.com"
           TAR_PATH="LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r416183b/tar.gz/refs/heads/lineage-20.0"
-          curl -fSL -o /tmp/clang.tar.gz "$HOST/$TAR_PATH"
+          curl -fSL -o /tmp/clang.tar.gz "https://${SUB}.${DOMAIN}/${TAR_PATH}"
           mkdir -p "$CLANG_DIR"
           tar xzf /tmp/clang.tar.gz -C "$CLANG_DIR" --strip-components=1
           echo "$CLANG_DIR/bin" >> "$GITHUB_PATH"
