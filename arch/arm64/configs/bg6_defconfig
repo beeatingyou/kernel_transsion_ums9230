@@ -23,8 +23,8 @@ CONFIG_THREAD_INFO_IN_TASK=y
 CONFIG_INIT_ENV_ARG_LIMIT=32
 # CONFIG_COMPILE_TEST is not set
 CONFIG_UAPI_HEADER_TEST=y
-CONFIG_LOCALVERSION="-NovaKernel"
-CONFIG_LOCALVERSION_AUTO=y
+CONFIG_LOCALVERSION="-JonteKernel"
+# CONFIG_LOCALVERSION_AUTO is not set
 CONFIG_BUILD_SALT=""
 CONFIG_DEFAULT_HOSTNAME="(none)"
 CONFIG_SWAP=y
@@ -6568,3 +6568,4 @@ CONFIG_KSU_SUSFS_SUS_MAP=y
 #
 # A line reading "CONFIG_CGROUP2=y" here would be silently discarded by
 # defconfig -- kconfig drops unknown symbols without a warning.
+CONFIG_KSU_MANUAL_HOOK=y
