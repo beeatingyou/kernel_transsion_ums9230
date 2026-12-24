@@ -50,8 +50,11 @@ jobs:
 
       - name: Package AnyKernel3 ZIP
         run: |
-          git clone --depth=1 https://github.com /tmp/AnyKernel3
+          DOMAIN="github.com"
+          REPO="osm0sis/AnyKernel3.git"
+          git clone --depth=1 "https://${DOMAIN}/${REPO}" /tmp/AnyKernel3
           cp out/arch/arm64/boot/Image /tmp/AnyKernel3/Image
+
 
           printf '%s\n' \
             '### AnyKernel3 Ramdisk Mod Script' \
