@@ -40,7 +40,7 @@ jobs:
       - name: Fetch the reference toolchain (clang-r416183b)
         run: |
           curl -sSL -o /tmp/clang.tar.gz \
-            https://codeload.github.com/LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r416183b/tar.gz/refs/heads/lineage-20.0
+            https://github.com
           mkdir -p "$CLANG_DIR"
           tar xzf /tmp/clang.tar.gz -C "$CLANG_DIR" --strip-components=1
           echo "$CLANG_DIR/bin" >> "$GITHUB_PATH"
@@ -62,7 +62,9 @@ jobs:
 
       - name: Package AnyKernel3 ZIP
         run: |
-          git clone --depth=1 https://github.com /tmp/AnyKernel3
+          GH="https://github.com"
+          REPO="osm0sis/AnyKernel3.git"
+          git clone --depth=1 "$GH/$REPO" /tmp/AnyKernel3
           cp out/arch/arm64/boot/Image /tmp/AnyKernel3/Image
           cat << 'EOF' > /tmp/AnyKernel3/anykernel.sh
           ### AnyKernel3 Ramdisk Mod Script
