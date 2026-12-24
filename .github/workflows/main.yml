@@ -55,43 +55,21 @@ jobs:
           git clone --depth=1 "https://${DOMAIN}/${REPO}" /tmp/AnyKernel3
           cp out/arch/arm64/boot/Image /tmp/AnyKernel3/Image
 
-
-          printf '%s\n' \
-            '### AnyKernel3 Ramdisk Mod Script' \
-            '## osm0sis @ xda-developers' \
-            '' \
-            '### AnyKernel setup' \
-            "properties() { '" \
-            'kernel.string=JonteKernel 5.4.302 by beeatingyou' \
-            'do.devicecheck=0' \
-            'do.modules=0' \
-            'do.systemless=1' \
-            'do.cleanup=1' \
-            'do.cleanuponabort=0' \
-            'device.name1=BG6' \
-            'device.name2=X6525' \
-            'device.name3=X6528' \
-            'device.name4=A666' \
-            'device.name5=P666L' \
-            'supported.versions=13 - 16' \
-            'supported.patchlevels=' \
-            "'; }" \
-            '' \
-            '### AnyKernel install' \
-            'block=auto;' \
-            'is_slot_device=auto;' \
-            'ramdisk_compression=auto;' \
-            'patch_vbmeta_flag=auto;' \
-            '' \
-            '. tools/ak3-core.sh;' \
-            '' \
-            'dump_boot;' \
-            'write_boot;' \
-            '## end install' > /tmp/AnyKernel3/anykernel.sh
-
-          chmod +x /tmp/AnyKernel3/anykernel.sh
           cd /tmp/AnyKernel3
-          zip -r9 /tmp/JonteKernel-5.4.302-UMS9230.zip . -x ".git*" "README.md" "*placeholder"
+          sed -i 's/kernel.string=.*/kernel.string=JonteKernel 5.4.302 by beeatingyou/' anykernel.sh
+          sed -i 's/do.devicecheck=.*/do.devicecheck=0/' anykernel.sh
+          sed -i 's/device.name1=.*/device.name1=BG6/' anykernel.sh
+          sed -i 's/device.name2=.*/device.name2=X6525/' anykernel.sh
+          sed -i 's/device.name3=.*/device.name3=X6528/' anykernel.sh
+          sed -i 's/device.name4=.*/device.name4=A666/' anykernel.sh
+          sed -i 's/device.name5=.*/device.name5=P666L/' anykernel.sh
+          sed -i 's/supported.versions=.*/supported.versions=13 - 16/' anykernel.sh
+          sed -i 's|block=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|block=auto;|' anykernel.sh
+          sed -i 's/is_slot_device=0;/is_slot_device=auto;/' anykernel.sh
+          sed -i '/# begin ramdisk changes/,$d' anykernel.sh
+          printf '\nwrite_boot;\n## end install\n' >> anykernel.sh
+
+          zip -r9 /tmp/JonteKernel-5.4.302-UMS9230.zip * -x .git .git/\* README.md \*placeholder
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
