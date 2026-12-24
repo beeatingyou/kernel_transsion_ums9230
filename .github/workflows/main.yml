@@ -48,7 +48,7 @@ jobs:
         run: |
           make $MAKE_ARGS LOCALVERSION="" -j$(nproc) Image
 
-      - name: Package AnyKernel3 ZIP
+      - name: Prepare AnyKernel3 directory
         run: |
           DOMAIN="github.com"
           REPO="osm0sis/AnyKernel3.git"
@@ -56,6 +56,7 @@ jobs:
           cp out/arch/arm64/boot/Image /tmp/AnyKernel3/Image
 
           cd /tmp/AnyKernel3
+          rm -rf .git README.md *placeholder modules/.placeholder ramdisk/.placeholder
           sed -i 's/kernel.string=.*/kernel.string=JonteKernel 5.4.302 by beeatingyou/' anykernel.sh
           sed -i 's/do.devicecheck=.*/do.devicecheck=0/' anykernel.sh
           sed -i 's/device.name1=.*/device.name1=BG6/' anykernel.sh
@@ -64,16 +65,14 @@ jobs:
           sed -i 's/device.name4=.*/device.name4=A666/' anykernel.sh
           sed -i 's/device.name5=.*/device.name5=P666L/' anykernel.sh
           sed -i 's/supported.versions=.*/supported.versions=13 - 16/' anykernel.sh
-          sed -i 's|block=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|block=auto;|' anykernel.sh
+          sed -i 's|block=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|block=/dev/block/by-name/boot;|' anykernel.sh
           sed -i 's/is_slot_device=0;/is_slot_device=auto;/' anykernel.sh
           sed -i '/# begin ramdisk changes/,$d' anykernel.sh
           printf '\nwrite_boot;\n## end install\n' >> anykernel.sh
-
-          zip -r9 /tmp/JonteKernel-5.4.302-UMS9230.zip * -x .git .git/\* README.md \*placeholder
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: JonteKernel-5.4.302-UMS9230
-          path: /tmp/JonteKernel-5.4.302-UMS9230.zip
+          path: /tmp/AnyKernel3/
           if-no-files-found: error
