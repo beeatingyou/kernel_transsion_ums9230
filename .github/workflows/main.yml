@@ -29,30 +29,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # drivers/kernelsu is a symlink into the ReSukiSU submodule
-          # (ReSukiSU/ReSukiSU), and the top-level Makefile is what pulls it
-          # in (drivers/Makefile: obj-$(CONFIG_KSU) += kernelsu/).  Without this
-          # the link dangles and the build dies with
-          # "drivers/kernelsu: No such file or directory".
           submodules: recursive
-
-      # ReSukiSU reports its full name via git (see KSU_FULL_NAME_FORMAT,
-      # default "%TAG_NAME%-%COMMIT_SHA%").  A shallow, tag-less submodule
-      # checkout would fall back to a placeholder; unshallow and pull tags so
-      # the driver reports its real version.
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          # libc6-dev-arm64-cross supplies /usr/aarch64-linux-gnu/include, which
-          # usr/include/Makefile adds to the UAPI header self-test.  That test is
-          # cross-compiled with a bare AOSP clang and no sysroot, so without it
-          # every UAPI header that includes a libc header (linux/virtio_ring.h ->
-          # <stdint.h>, linux/dvb/video.h -> <time.h>) fails on a missing
-          # glibc multilib header ('bits/libc-header-start.h',
-          # 'bits/wordsize.h').  See the comment in usr/include/Makefile.
           sudo apt-get install -y flex bison bc cpio libssl-dev xz-utils dwarves \
-            libc6-dev-arm64-cross
+            libc6-dev-arm64-cross zip
 
       - name: Fetch the reference toolchain (clang-r416183b)
         run: |
@@ -77,9 +60,49 @@ jobs:
         run: |
           make $MAKE_ARGS LOCALVERSION="" -j$(nproc) Image
 
+      - name: Package AnyKernel3 ZIP
+        run: |
+          git clone --depth=1 https://github.com /tmp/AnyKernel3
+          cp out/arch/arm64/boot/Image /tmp/AnyKernel3/Image
+          cat << 'EOF' > /tmp/AnyKernel3/anykernel.sh
+          ### AnyKernel3 Ramdisk Mod Script
+          ## osm0sis @ xda-developers
+
+          ### AnyKernel setup
+          properties() { '
+          kernel.string=JonteKernel 5.4.302 by beeatingyou
+          do.devicecheck=0
+          do.modules=0
+          do.systemless=1
+          do.cleanup=1
+          do.cleanuponabort=0
+          device.name1=BG6
+          device.name2=X6525
+          device.name3=X6528
+          device.name4=A666
+          device.name5=P666L
+          supported.versions=13 - 15
+          supported.patchlevels=
+          '; }
+
+          ### AnyKernel install
+          block=auto;
+          is_slot_device=auto;
+          ramdisk_compression=auto;
+          patch_vbmeta_flag=auto;
+
+          . tools/ak3-core.sh;
+
+          dump_boot;
+          write_boot;
+          ## end install
+          EOF
+          cd /tmp/AnyKernel3
+          zip -r9 /tmp/JonteKernel-5.4.302-UMS9230.zip * -x .git README.md *placeholder
+
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-Image-${{ github.sha }}
-          path: out/arch/arm64/boot/Image
+          name: JonteKernel-5.4.302-UMS9230
+          path: /tmp/JonteKernel-5.4.302-UMS9230.zip
           if-no-files-found: warn
