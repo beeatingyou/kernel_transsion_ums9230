@@ -14,14 +14,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y flex bison bc cpio libssl-dev xz-utils dwarves \
             libc6-dev-arm64-cross zip
+
+      - name: Setup FinaSU
+        run: |
+          DOMAIN="github.com"
+          USER="LyraVoid"
+          REPO="FinaSU.git"
+          rm -rf KernelSU-Next ReSukiSU drivers/kernelsu
+          sed -i '/kernelsu/d;/ReSukiSU/d' drivers/Kconfig drivers/Makefile
+          git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" FinaSU
+          if [ -f FinaSU/kernel/setup.sh ]; then
+            bash FinaSU/kernel/setup.sh
+          else
+            ln -s "$(pwd)/FinaSU/kernel" drivers/kernelsu
+            sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+            echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
+          fi
 
       - name: Fetch the reference toolchain (clang-r416183b)
         run: |
