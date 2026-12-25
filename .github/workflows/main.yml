@@ -32,6 +32,9 @@ jobs:
           sed -i '/kernelsu/d;/ReSukiSU/d' drivers/Kconfig drivers/Makefile
 
           git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" /tmp/FinaSU
+          find /tmp/FinaSU/kernel -type f \( -name "*.c" -o -name "*.h" \) \
+            -exec sed -i 's|#include <linux/pgtable.h>|#include <asm/pgtable.h>|g' {} +
+
           ln -s /tmp/FinaSU/kernel drivers/kernelsu
           if [ -d /tmp/FinaSU/uapi ] && [ ! -e drivers/kernelsu/uapi ]; then
             ln -s /tmp/FinaSU/uapi drivers/kernelsu/uapi
@@ -65,7 +68,8 @@ jobs:
 
       - name: Build Image
         run: |
-          make $MAKE_ARGS LOCALVERSION="" -j$(nproc) Image
+          make $MAKE_ARGS LOCALVERSION="" -j$(nproc) Image || \
+          make $MAKE_ARGS LOCALVERSION="" -j1 Image
 
       - name: Package AnyKernel3 ZIP
         run: |
