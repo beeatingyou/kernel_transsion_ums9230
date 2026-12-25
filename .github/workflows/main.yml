@@ -13,7 +13,7 @@ jobs:
       MAKE_ARGS: LLVM=1 LLVM_IAS=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=out
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -78,7 +78,7 @@ jobs:
             "'; }" \
             '' \
             '### AnyKernel install' \
-            'BLOCK=/dev/block/by-name/boot;' \
+            'BLOCK=boot;' \
             'IS_SLOT_DEVICE=auto;' \
             'RAMDISK_COMPRESSION=auto;' \
             'PATCH_VBMETA_FLAG=auto;' \
@@ -91,11 +91,11 @@ jobs:
 
           chmod +x /tmp/AnyKernel3/anykernel.sh
           cd /tmp/AnyKernel3
-          zip -r9 /tmp/JonteKernel-5.4.302-UMS9230.zip . -x ".git*" "README.md" "*placeholder"
+          zip -r9 /tmp/JonteKernel-5.4.302-UMS9230.zip * -x "README.md" "*placeholder"
 
       - name: Upload build output
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: JonteKernel-5.4.302-UMS9230
           path: /tmp/JonteKernel-5.4.302-UMS9230.zip
+          archive: false
           if-no-files-found: error
