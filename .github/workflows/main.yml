@@ -39,6 +39,16 @@ jobs:
 
           sed -i '1i #ifndef __p4d_to_phys\n#define __p4d_to_phys(p4d) __pgd_to_phys(__pgd(p4d_val(p4d)))\n#endif' /tmp/FinaSU/kernel/hook/arm64/patch_memory.c
 
+          python3 -c '
+          p = "/tmp/FinaSU/kernel/manager/pkg_observer.c"
+          s = open(p).read()
+          old_fn = "static int ksu_handle_inode_event(struct fsnotify_mark *mark, u32 mask,\n\t\t\t\t  struct inode *inode, struct inode *dir,\n\t\t\t\t  const struct qstr *file_name, u32 cookie)"
+          new_fn = "static int ksu_handle_event(struct fsnotify_group *group, struct inode *inode,\n\t\t\t    u32 mask, const void *data, int data_type,\n\t\t\t    const struct qstr *file_name, u32 cookie,\n\t\t\t    struct fsnotify_iter_info *iter_info)"
+          assert old_fn in s, "signature not found"
+          s = s.replace(old_fn, new_fn).replace(".handle_inode_event = ksu_handle_inode_event,", ".handle_event = ksu_handle_event,")
+          open(p, "w").write(s)
+          '
+
           ln -s /tmp/FinaSU/kernel drivers/kernelsu
           if [ -d /tmp/FinaSU/uapi ] && [ ! -e drivers/kernelsu/uapi ]; then
             ln -s /tmp/FinaSU/uapi drivers/kernelsu/uapi
