@@ -34,7 +34,13 @@ jobs:
           git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" /tmp/FinaSU
           find /tmp/FinaSU/kernel -type f \( -name "*.c" -o -name "*.h" \) \
             -exec sed -i -e 's|#include <linux/pgtable.h>|#include <asm/pgtable.h>|g' \
-                         -e 's|strncpy_from_user_nofault|strncpy_from_unsafe_user|g' {} +
+                         -e 's|strncpy_from_user_nofault|strncpy_from_unsafe_user|g' \
+                         -e 's|copy_to_kernel_nofault|probe_kernel_write|g' {} +
+
+          sed -i 's|static inline phys_addr_t p4d_sect_to_phys|#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 8, 0)\nstatic inline phys_addr_t p4d_sect_to_phys|' /tmp/FinaSU/kernel/hook/arm64/patch_memory.c
+          sed -i 's|static inline phys_addr_t pud_sect_to_phys|#endif\nstatic inline phys_addr_t pud_sect_to_phys|' /tmp/FinaSU/kernel/hook/arm64/patch_memory.c
+          sed -i 's|if (p4d_sect(\*p4d))|#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 8, 0)\n    if (p4d_sect(*p4d))|' /tmp/FinaSU/kernel/hook/arm64/patch_memory.c
+          sed -i 's|pud = pud_offset(p4d, addr);|#endif\n    pud = pud_offset(p4d, addr);|' /tmp/FinaSU/kernel/hook/arm64/patch_memory.c
 
           ln -s /tmp/FinaSU/kernel drivers/kernelsu
           if [ -d /tmp/FinaSU/uapi ] && [ ! -e drivers/kernelsu/uapi ]; then
