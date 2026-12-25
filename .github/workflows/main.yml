@@ -38,8 +38,10 @@ jobs:
                          -e 's|copy_to_kernel_nofault|probe_kernel_write|g' \
                          -e 's|TWA_RESUME|true|g' {} +
 
+          find /tmp/FinaSU/kernel -type f -name "*.c" \
+            -exec sed -i '1i #include <linux/sched/task.h>' {} +
+
           sed -i '1i #ifndef __p4d_to_phys\n#define __p4d_to_phys(p4d) __pgd_to_phys(__pgd(p4d_val(p4d)))\n#endif' /tmp/FinaSU/kernel/hook/arm64/patch_memory.c
-          sed -i '1i #include <linux/sched/task.h>' /tmp/FinaSU/kernel/manager/dynamic_manager.c
 
           python3 -c '
           import re
