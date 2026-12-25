@@ -57,20 +57,20 @@ jobs:
 
           cd /tmp/AnyKernel3
           rm -rf .git README.md *placeholder modules/.placeholder ramdisk/.placeholder
-          sed -i 's|^kernel.string=.*|kernel.string=JonteKernel 5.4.302 by beeatingyou|' anykernel.sh
-          sed -i 's|^do.devicecheck=.*|do.devicecheck=0|' anykernel.sh
-          sed -i 's|^device.name1=.*|device.name1=BG6|' anykernel.sh
-          sed -i 's|^device.name2=.*|device.name2=X6525|' anykernel.sh
-          sed -i 's|^device.name3=.*|device.name3=X6528|' anykernel.sh
-          sed -i 's|^device.name4=.*|device.name4=A666|' anykernel.sh
-          sed -i 's|^device.name5=.*|device.name5=P666L|' anykernel.sh
-          sed -i 's|^supported.versions=.*|supported.versions=13 - 16|' anykernel.sh
-          sed -i 's|^block=.*|block=/dev/block/by-name/boot;|' anykernel.sh
-          sed -i 's|^is_slot_device=.*|is_slot_device=auto;|' anykernel.sh
+          sed -i 's|^[[:space:]]*kernel.string=.*|kernel.string=JonteKernel 5.4.302 by beeatingyou|' anykernel.sh
+          sed -i 's|^[[:space:]]*do.devicecheck=.*|do.devicecheck=0|' anykernel.sh
+          sed -i 's|^[[:space:]]*device.name1=.*|device.name1=BG6|' anykernel.sh
+          sed -i 's|^[[:space:]]*device.name2=.*|device.name2=X6525|' anykernel.sh
+          sed -i 's|^[[:space:]]*device.name3=.*|device.name3=X6528|' anykernel.sh
+          sed -i 's|^[[:space:]]*device.name4=.*|device.name4=A666|' anykernel.sh
+          sed -i 's|^[[:space:]]*device.name5=.*|device.name5=P666L|' anykernel.sh
+          sed -i 's|^[[:space:]]*supported.versions=.*|supported.versions=13 - 16|' anykernel.sh
+          sed -i 's|^[[:space:]]*block=.*|block=/dev/block/by-name/boot;|' anykernel.sh
+          sed -i 's|^[[:space:]]*is_slot_device=.*|is_slot_device=auto;|' anykernel.sh
           sed -i '/# begin ramdisk changes/,$d' anykernel.sh
           printf '\nwrite_boot;\n## end install\n' >> anykernel.sh
 
-          grep -E '^(block=|is_slot_device=|kernel.string=)' anykernel.sh
+          cat anykernel.sh
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
