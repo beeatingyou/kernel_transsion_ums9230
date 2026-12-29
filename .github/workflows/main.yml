@@ -36,6 +36,19 @@ jobs:
             fi
           done
 
+          python3 -c '
+          import glob, os
+          for p in glob.glob("/tmp/FinaSU/kernel/**/*", recursive=True):
+              if os.path.isfile(p) and p.endswith((".c", ".h", "Kbuild", "Makefile")):
+                  s = open(p).read()
+                  s2 = s.replace("#include \"../feature/selinux_hide.c\"", "").replace("feature/selinux_hide.o", "")
+                  if s != s2:
+                      open(p, "w").write(s2)
+          h = "/tmp/FinaSU/kernel/feature/selinux_hide.h"
+          if os.path.exists(h):
+              open(h, "w").write("#pragma once\nstatic inline void ksu_selinux_hide_init(void) {}\nstatic inline void ksu_selinux_hide_exit(void) {}\n")
+          '
+
           rm -rf KernelSU-Next ReSukiSU drivers/kernelsu
           sed -i '/kernelsu/d;/ReSukiSU/d' drivers/Kconfig drivers/Makefile
 
