@@ -30,7 +30,11 @@ jobs:
           REPO="FinaSU.git"
 
           git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" /tmp/FinaSU
-          cp -f "KernelSU-Next/kernel/selinux/rules.c" "/tmp/FinaSU/kernel/selinux/rules.c"
+          for f in rules.c sepolicy.c sepolicy.h; do
+            if [ -f "KernelSU-Next/kernel/selinux/$f" ]; then
+              cp -f "KernelSU-Next/kernel/selinux/$f" "/tmp/FinaSU/kernel/selinux/$f"
+            fi
+          done
           if [ -d "KernelSU-Next/kernel/compat" ]; then
             cp -rf "KernelSU-Next/kernel/compat" "/tmp/FinaSU/kernel/"
           fi
