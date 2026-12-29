@@ -59,6 +59,7 @@ jobs:
 
           rules = "/tmp/FinaSU/kernel/selinux/rules.c"
           rs = open(rules).read()
+          rs = rs.replace("db = &policydb;", "db = &selinux_state.ss->policydb;")
           rs = rs.replace("selinux_status_update_policyload(0);", "selinux_status_update_policyload(&selinux_state, 0);")
           rs = re.sub(r"^\s*(?:susfs_set_\w+|ksu_add_shit_to_list)\s*\([^;]*\)\s*;\s*$", "", rs, flags=re.M)
           open(rules, "w").write(rs)
