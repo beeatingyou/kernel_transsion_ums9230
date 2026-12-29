@@ -30,9 +30,11 @@ jobs:
           REPO="FinaSU.git"
 
           git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" /tmp/FinaSU
-          if [ -d KernelSU-Next/kernel/selinux ]; then
-            cp -rf KernelSU-Next/kernel/selinux/* /tmp/FinaSU/kernel/selinux/
-          fi
+          for f in rules.c sepolicy.c sepolicy.h; do
+            if [ -f "KernelSU-Next/kernel/selinux/$f" ] && [ -f "/tmp/FinaSU/kernel/selinux/$f" ]; then
+              cp -f "KernelSU-Next/kernel/selinux/$f" "/tmp/FinaSU/kernel/selinux/$f"
+            fi
+          done
 
           rm -rf KernelSU-Next ReSukiSU drivers/kernelsu
           sed -i '/kernelsu/d;/ReSukiSU/d' drivers/Kconfig drivers/Makefile
