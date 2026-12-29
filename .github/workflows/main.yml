@@ -28,10 +28,15 @@ jobs:
           DOMAIN="github.com"
           USER="LyraVoid"
           REPO="FinaSU.git"
+
+          git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" /tmp/FinaSU
+          if [ -d KernelSU-Next/kernel/selinux ]; then
+            cp -rf KernelSU-Next/kernel/selinux/* /tmp/FinaSU/kernel/selinux/
+          fi
+
           rm -rf KernelSU-Next ReSukiSU drivers/kernelsu
           sed -i '/kernelsu/d;/ReSukiSU/d' drivers/Kconfig drivers/Makefile
 
-          git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" /tmp/FinaSU
           find /tmp/FinaSU/kernel -type f \( -name "*.c" -o -name "*.h" \) \
             -exec sed -i -e 's|#include <linux/pgtable.h>|#include <asm/pgtable.h>|g' \
                          -e 's|strncpy_from_user_nofault|strncpy_from_unsafe_user|g' \
