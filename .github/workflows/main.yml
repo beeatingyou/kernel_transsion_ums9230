@@ -30,6 +30,10 @@ jobs:
           REPO="FinaSU.git"
 
           git clone --depth=1 "https://${DOMAIN}/${USER}/${REPO}" /tmp/FinaSU
+          cp -f "KernelSU-Next/kernel/selinux/rules.c" "/tmp/FinaSU/kernel/selinux/rules.c"
+          if [ -d "KernelSU-Next/kernel/compat" ]; then
+            cp -rf "KernelSU-Next/kernel/compat" "/tmp/FinaSU/kernel/"
+          fi
 
           python3 -c '
           import glob, os, re
@@ -55,11 +59,8 @@ jobs:
 
           rules = "/tmp/FinaSU/kernel/selinux/rules.c"
           rs = open(rules).read()
-          rs = re.sub(r"struct\s+selinux_policy\s*\*\s*(\w+)\s*=\s*rcu_dereference\s*\(\s*selinux_state\.policy\s*\)\s*;", r"struct policydb *db = &selinux_state.ss->policydb;", rs)
-          rs = re.sub(r"struct\s+selinux_policy\s*\*\s*\w+\s*;", "", rs)
-          rs = re.sub(r"\b(?:pol|old_pol|policy)->policydb\b", "selinux_state.ss->policydb", rs)
-          rs = re.sub(r"rcu_assign_pointer\s*\(\s*selinux_state\.policy\s*,[^)]+\)\s*;", "", rs)
-          rs = re.sub(r"selinux_status_update_policyload\s*\(\s*0\s*\)", "selinux_status_update_policyload(&selinux_state, 0)", rs)
+          rs = rs.replace("selinux_status_update_policyload(0);", "selinux_status_update_policyload(&selinux_state, 0);")
+          rs = re.sub(r"^\s*(?:susfs_set_\w+|ksu_add_shit_to_list)\s*\([^;]*\)\s*;\s*$", "", rs, flags=re.M)
           open(rules, "w").write(rs)
           '
 
